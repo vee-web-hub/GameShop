@@ -335,3 +335,49 @@ P --> End
 | 🟡 Guest  | View games, Search games, Register/Login, Quiz                        |
 | 🟢 Member | Buy games, Cart, Payment, Coupon, Wishlist, Review, Library, Order History|
 | 🔴 Admin  | Dashboard, Manage Games, Manage Users, Verify Payment, Manage Orders, Manage Reviews, Notifications |
+
+---
+
+# 🖼️ 8. System Design Reference Images
+
+ส่วนนี้รวบรวมภาพประกอบสำหรับอธิบายการออกแบบระบบ GameVerse เพื่อช่วยให้เห็นภาพโครงสร้าง ระบบการทำงาน และประสบการณ์ของผู้ใช้งานได้ชัดเจนยิ่งขึ้น
+
+## 📌 Class Diagram
+
+แสดงโครงสร้าง Class และความสัมพันธ์ของ Entity หลักภายในระบบ เช่น User, Game, Order, Payment, Library และ Game Key
+
+![Class Diagram](./images/classdiagram.png)
+
+---
+
+## 👤 User Persona
+
+แสดงลักษณะผู้ใช้งานหลักของระบบ GameVerse ได้แก่ Guest, Member และ Admin รวมถึงเป้าหมายและความต้องการของผู้ใช้งานแต่ละประเภท
+
+![User Persona](./images/Persona.png)
+
+---
+
+## 🎨 Prototype Design
+
+แสดงตัวอย่างการออกแบบหน้าจอระบบ (UI Prototype) เช่น หน้าร้านค้าเกม หน้าคลังเกม หน้า Checkout และหน้า Admin Dashboard
+
+![Prototype](./images/Prototype.png)
+
+---
+
+## 🔄 Sequence Diagram
+
+แสดงลำดับการทำงานระหว่างผู้ใช้งาน ระบบ Backend และ Database ในกระบวนการสำคัญ เช่น Login, Purchase, Payment Verification และการ Generate Game Key
+
+![Sequence Diagram](./images/sequendiagram.png)
+
+---
+
+## 📱 Wireframe
+
+แสดงโครงร่างหน้าจอเบื้องต้นของระบบ เพื่ออธิบาย Layout และ Flow การใช้งานก่อนพัฒนา UI จริง
+
+![Wireframe](./images/wirefram.png)
+
+---

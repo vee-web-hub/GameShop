@@ -5,7 +5,6 @@ node_modules/
 .pnpm-store/
 .yarn/
 
-
 # =========================
 # Environment / Secrets
 # =========================
@@ -13,7 +12,6 @@ node_modules/
 .env.*
 !.env.example
 !.env.example.*
-
 
 # =========================
 # API Keys / Credentials
@@ -26,7 +24,6 @@ secrets/
 credentials/
 config/private/
 
-
 # =========================
 # Database Files
 # =========================
@@ -37,7 +34,6 @@ config/private/
 *.sqlite3
 *.db
 *.db3
-
 
 # =========================
 # Upload / Payment Evidence
@@ -57,7 +53,6 @@ payments/
 *.jpeg
 *.webp
 
-
 # =========================
 # Game Keys / License Keys
 # =========================
@@ -70,7 +65,6 @@ licenses/
 *.license
 *.lic
 
-
 # =========================
 # Logs
 # =========================
@@ -81,7 +75,6 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-
 # =========================
 # Build / Production Files
 # =========================
@@ -91,7 +84,6 @@ build/
 out/
 .next/
 
-
 # =========================
 # Cache
 # =========================
@@ -100,13 +92,11 @@ out/
 .eslintcache
 .tmp/
 
-
 # =========================
 # Test Coverage
 # =========================
 coverage/
 .nyc_output/
-
 
 # =========================
 # Docker Local Data
@@ -114,7 +104,6 @@ coverage/
 mysql_data/
 postgres_data/
 mongo_data/
-
 
 # =========================
 # IDE
@@ -124,13 +113,11 @@ mongo_data/
 *.swp
 *.swo
 
-
 # =========================
 # Operating System
 # =========================
 .DS_Store
 Thumbs.db
-
 
 # =========================
 # Temporary / Backup Files
@@ -141,7 +128,6 @@ Thumbs.db
 *.old
 *.backup
 
-
 # =========================
 # Certificates / Security
 # =========================
@@ -149,9 +135,22 @@ Thumbs.db
 *.p12
 *.pfx
 
-
 # =========================
 # Local Development
 # =========================
 .local/
 .localhost/
+
+
+# =========================
+# Exceptions (Allow Git Tracking)
+# =========================
+
+# README images
+!README.md
+!docs/
+!docs/images/
+!docs/images/*.png
+!docs/images/*.jpg
+!docs/images/*.jpeg
+!docs/images/*.webp
