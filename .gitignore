@@ -1,0 +1,157 @@
+# =========================
+# Dependencies
+# =========================
+node_modules/
+.pnpm-store/
+.yarn/
+
+
+# =========================
+# Environment / Secrets
+# =========================
+.env
+.env.*
+!.env.example
+!.env.example.*
+
+
+# =========================
+# API Keys / Credentials
+# =========================
+*.pem
+*.key
+*.crt
+*.cert
+secrets/
+credentials/
+config/private/
+
+
+# =========================
+# Database Files
+# =========================
+*.sql
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+*.db3
+
+
+# =========================
+# Upload / Payment Evidence
+# =========================
+uploads/
+upload/
+public/uploads/
+storage/
+storage/uploads/
+
+slips/
+payment/
+payments/
+
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+
+# =========================
+# Game Keys / License Keys
+# =========================
+keys/
+game_keys/
+license/
+licenses/
+
+*.key
+*.license
+*.lic
+
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# =========================
+# Build / Production Files
+# =========================
+dist/
+build/
+.vite/
+out/
+.next/
+
+
+# =========================
+# Cache
+# =========================
+.cache/
+.parcel-cache/
+.eslintcache
+.tmp/
+
+
+# =========================
+# Test Coverage
+# =========================
+coverage/
+.nyc_output/
+
+
+# =========================
+# Docker Local Data
+# =========================
+mysql_data/
+postgres_data/
+mongo_data/
+
+
+# =========================
+# IDE
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+
+# =========================
+# Operating System
+# =========================
+.DS_Store
+Thumbs.db
+
+
+# =========================
+# Temporary / Backup Files
+# =========================
+*.tmp
+*.temp
+*.bak
+*.old
+*.backup
+
+
+# =========================
+# Certificates / Security
+# =========================
+*.pem
+*.p12
+*.pfx
+
+
+# =========================
+# Local Development
+# =========================
+.local/
+.localhost/

@@ -1,0 +1,115 @@
+Folder PATH listing for volume Windows
+Volume serial number is 0000005A 64EB:A5A8
+C:.
+|   .env
+|   .gitignore
+|   docker-compose.yml
+|   index.html
+|   LICENSE
+|   package-lock.json
+|   package.json
+|   README.md
+|   server.js
+|   structure.txt
+|   vite.config.js
+├── middleware                 ← เพิ่มใหม่
+│   └── upload.js   
+
++---AuthSystem
+|       auth.js
+|       authService.js
+|       
++---database
+|   |   database.sql
+|   |   db.js
+|    \---utils
+     ├── uploads
+│    └── slips
+|               gameKey.js
+                    gameEvents.js
+                    
+|   \---router
+|       |   adminRouter.js
+|       |   cartRouter.js
+|       |   couponRouter.js
+|       |   gameRouter.js
+|       |   libraryRouter.js
+|       |   LoginRouter.js
+|       |   notificationRouter.js
+|       |   orderRouter.js
+|       |   paymentRouter.js
+|       |   reviewRouter.js
+|       |   wishlistRouter.js
+|       |   
+|       +---database.sql
+|       
+|               
++---docs
+|       analysis.md
+|       design.md
+|       
+
+| 
+|           
+\---src
+    |   App.jsx
+    |   main.jsx
+    |   
+    +---admin
+    |       adminAuthStore.js
+    |       
+    +---components
+    |       AdminSidebar.jsx
+    |       CartModal.jsx
+    |       Chart.jsx
+    |       DashboardCard.jsx
+    |       DataTable.jsx
+    |       GameCard.jsx
+    |       GameForm.jsx
+    |       KeyForm.jsx
+    |       Modal.jsx
+    |       Navbar.jsx
+    |       SlipViewer.jsx
+    |       Stars.jsx
+    |       StatusBadge.jsx
+    |       ToastContainer.jsx
+    |       
+    +---data
+    |       funFacts.js
+    |       mockData.js
+    |       
+    +---imgae
+    |       qr.jpg
+    |       
+    +---pages
+    |   |   Coupons.jsx
+    |   |   GameDetail.jsx
+    |   |   Home.jsx
+    |   |   Library.jsx
+    |   |   Login.jsx
+    |   |   Notifications.jsx
+    |   |   Orders.jsx
+    |   |   Profile.jsx
+    |   |   Quiz.jsx
+    |   |   Register.jsx
+    |   |   Store.jsx
+    |   |   Wishlist.jsx
+    |   |   
+    |   \---admin
+    |           AddGame.jsx
+    |           AdminApp.jsx
+    |           AdminLogin.jsx
+    |           Dashboard.jsx
+    |           GameKeys.jsx
+    |           ManageGames.jsx
+    |           OrderDetail.jsx
+    |           Orders.jsx
+    |           PaymentVerify.jsx
+    |           Reviews.jsx
+    |           Users.jsx
+                AdminNotifications.jsx
+    |           
+    \---styles
+            admin.css
+            global.css
+            

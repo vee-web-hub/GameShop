@@ -1,0 +1,53 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: gameverse_mysql
+
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "3306:3306"
+
+    labels:
+      - "com.docker.compose.project=GameVerse"
+      - "gameverse.service=MySQL"
+      - "gameverse.url=mysql://localhost:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/database.sql:/docker-entrypoint-initdb.d/01_gameverse.sql
+
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: gameverse_phpmyadmin
+
+    restart: unless-stopped
+
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: ${DB_USER}
+      PMA_PASSWORD: ${DB_PASSWORD}
+      PMA_ABSOLUTE_URI: http://localhost:8181/
+
+    ports:
+      - "8181:80"
+
+    labels:
+      - "com.docker.compose.project=GameVerse"
+      - "gameverse.service=phpMyAdmin"
+      - "gameverse.url=http://localhost:8181"
+
+    depends_on:
+      - mysql
+
+
+volumes:
+  mysql_data:
