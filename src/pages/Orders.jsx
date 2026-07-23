@@ -4,9 +4,9 @@ import { request } from "../../AuthSystem/authService.js";
 const API_ORIGIN = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const STATUS_LABEL = {
-  pending: { text: "รอตรวจสอบสลิป", color: "var(--muted)" },
-  paid: { text: "ชำระเงินสำเร็จ", color: "var(--success)" },
-  rejected: { text: "ถูกปฏิเสธ", color: "var(--danger)" },
+  pending: { text: "รอตรวจสอบสลิป", color: "#f5a623" },
+  paid: { text: "ชำระเงินสำเร็จ", color: "#3ecf8e" },
+  rejected: { text: "ถูกปฏิเสธ", color: "#f16063" },
 };
 
 export default function OrdersPage({ user }) {
@@ -87,13 +87,13 @@ export default function OrdersPage({ user }) {
   }
 
   return (
-    <div className="page">
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ fontFamily: "var(--font-display)", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>
-          Order <span className="text-accent">History</span>
-        </div>
-        <div style={{ color: "var(--muted)", fontSize: 14 }}>
-          {orders.length} คำสั่งซื้อทั้งหมด
+    <div className="page orders-page">
+      <div className="orders-header">
+        <div>
+          <div className="section-title">
+            Order <span className="text-accent">History</span>
+          </div>
+          <div className="orders-header-sub">{orders.length} คำสั่งซื้อทั้งหมด</div>
         </div>
       </div>
 
@@ -109,7 +109,7 @@ export default function OrdersPage({ user }) {
           <div className="empty-sub">เมื่อคุณซื้อเกม คำสั่งซื้อจะปรากฏที่นี่</div>
         </div>
       ) : (
-        <div style={{ maxWidth: 720 }}>
+        <div className="orders-list">
           {orders.map((o) => {
             const statusText = (o.status || "").toLowerCase();
             const status = statusText.includes("wait") || statusText.includes("pending")
@@ -124,67 +124,93 @@ export default function OrdersPage({ user }) {
             const latestPayment = o.payments?.[0] || null;
 
             return (
-              <div key={o.id} className="card" style={{ padding: 16, marginBottom: 14 }}>
+              <div key={o.id} className={`order-card ${isOpen ? "is-open" : ""}`}>
                 <div
-                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
+                  className="order-summary-row"
                   onClick={() => setOpenId(isOpen ? null : o.id)}
                 >
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 14 }}>คำสั่งซื้อ #{o.id}</div>
-                    <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                  <div className="order-icon">🧾</div>
+                  <div className="order-summary-main">
+                    <div className="order-id">Order #{o.id}</div>
+                    <div className="order-meta">
                       {new Date(o.createdAt).toLocaleString("th-TH")} · {o.itemCount ?? 0} เกม
                     </div>
                   </div>
-                  <div style={{ textAlign: "right" }}>
-                    <div style={{ fontWeight: 700, color: "var(--accent)" }}>
-                      ฿{(o.total || 0).toLocaleString()}
-                    </div>
-                    <div style={{ fontSize: 11, color: status.color, fontWeight: 600 }}>
+                  <div className="order-summary-right">
+                    <div className="order-total">฿{(o.total || 0).toLocaleString()}</div>
+                    <span className="status-chip" style={{ "--chip-color": status.color }}>
+                      <span className="status-chip-dot" />
                       {status.text}
-                    </div>
+                    </span>
                   </div>
+                  <div className="order-chevron">{isOpen ? "▲" : "▼"}</div>
                 </div>
 
                 {isOpen && (
-                  <div style={{ marginTop: 16, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
-                    {o.items ? (
-                      o.items.map((g) => (
-                        <div key={g.order_item_id || g.id} className="cart-item" style={{ borderBottom: "none", padding: "8px 0" }}>
-                          <div className="cart-item-thumb">{g.emoji || "🎮"}</div>
-                          <div className="cart-item-name">{g.title}</div>
-                          <div className="cart-item-price">฿{g.price.toLocaleString()}</div>
-                        </div>
-                      ))
-                    ) : (
-                      <div style={{ color: "var(--muted)", fontSize: 13 }}>กำลังโหลดรายละเอียด...</div>
-                    )}
+                  <div className="order-detail-body">
+                    <div className="order-section">
+                      <div className="order-section-label">รายการสินค้า</div>
+                      <div className="order-items-list">
+                        {o.items ? (
+                          o.items.map((g) => (
+                            <div key={g.order_item_id || g.id} className="order-item-row">
+                              <span className="order-item-icon">{g.emoji || "🎮"}</span>
+                              <span className="order-item-name">{g.title}</span>
+                              <span className="order-item-price">
+                                ฿{g.price.toLocaleString()}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="order-detail-loading">กำลังโหลดรายละเอียด...</div>
+                        )}
+                      </div>
+                    </div>
 
-                    <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 8 }}>
-                      ยอดรวม ฿{(o.subtotal || o.total || 0).toLocaleString()}
-                      {o.discount > 0 && <> · ส่วนลด -฿{o.discount.toLocaleString()}</>}
+                    <div className="order-totals">
+                      <div className="order-totals-row grand">
+                        <span>ยอดรวม</span>
+                        <span>฿{(o.subtotal || o.total || 0).toLocaleString()}</span>
+                      </div>
+                      {o.discount > 0 && (
+                        <div className="order-totals-row muted">
+                          <span>ส่วนลด</span>
+                          <span>-฿{o.discount.toLocaleString()}</span>
+                        </div>
+                      )}
                     </div>
 
                     {/* ===== ส่วนสลิป: ต้องมี o.payments ถึงจะโผล่ ===== */}
                     {latestPayment && (
-                      <div style={{ marginTop: 12, padding: 12, background: "rgba(255,255,255,0.03)", borderRadius: 10 }}>
-                        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>
-                          <strong>วันที่โอน:</strong> {latestPayment.date || "-"}
-                        </div>
-                        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>
-                          <strong>เวลาที่โอน:</strong> {latestPayment.time || "-"}
-                        </div>
-                        {latestPayment.note && (
-                          <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>
-                            <strong>หมายเหตุ:</strong> {latestPayment.note}
+                      <div className="order-section">
+                        <div className="order-section-label">ข้อมูลการโอน</div>
+                        <div className="payment-info-box">
+                          <div className="payment-info-grid">
+                            <div>
+                              <div className="payment-info-label">วันที่โอน</div>
+                              <div className="payment-info-value">{latestPayment.date || "-"}</div>
+                            </div>
+                            <div>
+                              <div className="payment-info-label">เวลาที่โอน</div>
+                              <div className="payment-info-value">{latestPayment.time || "-"}</div>
+                            </div>
+                            {latestPayment.note && (
+                              <div className="payment-info-note-full">
+                                <div className="payment-info-label">หมายเหตุ</div>
+                                <div className="payment-info-value">{latestPayment.note}</div>
+                              </div>
+                            )}
                           </div>
-                        )}
-                        {latestPayment.slip_image && (
-                          <img
-                            src={`${API_ORIGIN}${latestPayment.slip_image}`}
-                            alt="สลิปการโอนเงิน"
-                            style={{ width: "100%", maxWidth: 300, borderRadius: 8, border: "1px solid var(--border)", display: "block" }}
-                          />
-                        )}
+                          {latestPayment.slip_image && (
+                            <div className="payment-slip-wrap">
+                              <img
+                                src={`${API_ORIGIN}${latestPayment.slip_image}`}
+                                alt="สลิปการโอนเงิน"
+                                className="payment-slip-img"
+                              />
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>

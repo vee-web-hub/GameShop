@@ -21,25 +21,8 @@ function getStatusMeta(status) {
 function StatusChip({ status }) {
   const meta = getStatusMeta(status);
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        fontSize: 12,
-        fontWeight: 600,
-        color: meta.color,
-      }}
-    >
-      <span
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
-          background: meta.color,
-          display: "inline-block",
-        }}
-      />
+    <span className="status-chip" style={{ "--chip-color": meta.color }}>
+      <span className="status-chip-dot" />
       {meta.label}
     </span>
   );
@@ -132,13 +115,13 @@ export default function OrdersPage({ user }) {
   }
 
   return (
-    <div className="page">
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ fontFamily: "var(--font-display)", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>
-          Order <span className="text-accent">History</span>
-        </div>
-        <div style={{ color: "var(--muted)", fontSize: 14 }}>
-          {orders.length} คำสั่งซื้อทั้งหมด
+    <div className="page orders-page">
+      <div className="orders-header">
+        <div>
+          <div className="section-title">
+            Order <span className="text-accent">History</span>
+          </div>
+          <div className="orders-header-sub">{orders.length} คำสั่งซื้อทั้งหมด</div>
         </div>
       </div>
 
@@ -154,7 +137,7 @@ export default function OrdersPage({ user }) {
           <div className="empty-sub">เมื่อคุณซื้อเกม คำสั่งซื้อจะปรากฏที่นี่</div>
         </div>
       ) : (
-        <div style={{ maxWidth: 720 }}>
+        <div className="orders-list">
           {orders.map((o) => {
             const isOpen = openId === o.id;
             const detail = detailCache[o.id];
@@ -167,178 +150,157 @@ export default function OrdersPage({ user }) {
             const displayStatus = detail?.status ?? o.status;
 
             return (
-              <div key={o.id} className="card" style={{ padding: 16, marginBottom: 14 }}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => handleToggle(o.id)}
-                >
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 14 }}>
-                      คำสั่งซื้อ #{o.id}
-                    </div>
-                    <div style={{ fontSize: 12, color: "var(--muted)" }}>
+              <div key={o.id} className={`order-card ${isOpen ? "is-open" : ""}`}>
+                <div className="order-summary-row" onClick={() => handleToggle(o.id)}>
+                  <div className="order-icon">🧾</div>
+                  <div className="order-summary-main">
+                    <div className="order-id">Order #{o.id}</div>
+                    <div className="order-meta">
                       {new Date(o.createdAt).toLocaleString("th-TH")} · {o.itemCount} เกม
                     </div>
                   </div>
-                  <div style={{ textAlign: "right" }}>
-                    <div style={{ fontWeight: 700, color: "var(--accent)", marginBottom: 4 }}>
-                      ฿{Number(displayTotal).toLocaleString()}
-                    </div>
+                  <div className="order-summary-right">
+                    <div className="order-total">฿{Number(displayTotal).toLocaleString()}</div>
                     <StatusChip status={displayStatus} />
                   </div>
+                  <div className="order-chevron">{isOpen ? "▲" : "▼"}</div>
                 </div>
 
                 {isOpen && (
-                  <div style={{ marginTop: 16, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
+                  <div className="order-detail-body">
                     {isLoadingDetail ? (
-                      <div style={{ color: "var(--muted)", fontSize: 13 }}>กำลังโหลดรายละเอียด...</div>
+                      <div className="order-detail-loading">กำลังโหลดรายละเอียด...</div>
                     ) : (
                       <>
                         {/* รายการสินค้า */}
-                        <div style={{ marginBottom: 14 }}>
-                          <div style={{ color: "var(--muted)", fontSize: 13, marginBottom: 8 }}>
-                            รายการสินค้า
+                        <div className="order-section">
+                          <div className="order-section-label">รายการสินค้า</div>
+                          <div className="order-items-list">
+                            {(detail?.items || []).map((g) => (
+                              <div key={g.order_item_id} className="order-item-row">
+                                <span className="order-item-icon">🎮</span>
+                                <span className="order-item-name">
+                                  {g.title} <span className="order-item-qty">×{g.quantity}</span>
+                                </span>
+                                <span className="order-item-price">
+                                  ฿{Number(g.subtotal ?? g.price).toLocaleString()}
+                                </span>
+                              </div>
+                            ))}
                           </div>
-                          {(detail?.items || []).map((g) => (
-                            <div
-                              key={g.order_item_id}
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                fontSize: 13.5,
-                                padding: "6px 0",
-                              }}
-                            >
-                              <span>
-                                {g.title} ×{g.quantity}
-                              </span>
-                              <span>฿{Number(g.subtotal ?? g.price).toLocaleString()}</span>
-                            </div>
-                          ))}
                         </div>
 
                         {/* สรุปยอด */}
-                        <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>
-                          ยอดรวม ฿{Number(displaySubtotal).toLocaleString()}
-                          {displayDiscount > 0 && <> · ส่วนลด -฿{Number(displayDiscount).toLocaleString()}</>}
-                        </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            fontWeight: 700,
-                            fontSize: 15,
-                            marginBottom: 14,
-                          }}
-                        >
-                          <span>ยอดสุทธิ</span>
-                          <span>฿{Number(displayTotal).toLocaleString()}</span>
+                        <div className="order-totals">
+                          <div className="order-totals-row muted">
+                            <span>ยอดรวม</span>
+                            <span>฿{Number(displaySubtotal).toLocaleString()}</span>
+                          </div>
+                          {displayDiscount > 0 && (
+                            <div className="order-totals-row muted">
+                              <span>ส่วนลด</span>
+                              <span>-฿{Number(displayDiscount).toLocaleString()}</span>
+                            </div>
+                          )}
+                          <div className="order-totals-row grand">
+                            <span>ยอดสุทธิ</span>
+                            <span>฿{Number(displayTotal).toLocaleString()}</span>
+                          </div>
                         </div>
 
                         {/* สถานะ */}
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            marginBottom: 14,
-                            paddingBottom: 14,
-                            borderBottom: "1px solid var(--border)",
-                          }}
-                        >
-                          <span style={{ color: "var(--muted)", fontSize: 13 }}>สถานะ</span>
+                        <div className="order-status-row">
+                          <span className="order-section-label" style={{ marginBottom: 0 }}>
+                            สถานะ
+                          </span>
                           <StatusChip status={displayStatus} />
                         </div>
 
-                        {/* ข้อมูลการโอน — ข้อมูลที่ผู้ใช้กรอกเองตอนอัปโหลดสลิป */}
-                        <div style={{ color: "var(--muted)", fontSize: 13, marginBottom: 4 }}>
-                          ข้อมูลการโอน
-                        </div>
+                        {/* ข้อมูลการโอน */}
+                        <div className="order-section">
+                          <div className="order-section-label">ข้อมูลการโอน</div>
 
-                        {latestPayment ? (
-                          <>
-                            <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 10 }}>
-                              (ข้อมูลที่คุณกรอกไว้ตอนอัปโหลดสลิป)
-                            </div>
+                          {latestPayment ? (
+                            <div className="payment-info-box">
+                              <div className="payment-info-note">
+                                ข้อมูลที่คุณกรอกไว้ตอนอัปโหลดสลิป
+                              </div>
 
-                            <div style={{ fontSize: 13.5, lineHeight: 1.9, marginBottom: 10 }}>
-                              <div>
-                                <strong>วันที่โอน:</strong> {formatPaymentDate(latestPayment.date)}
-                              </div>
-                              <div>
-                                <strong>เวลาที่โอน:</strong> {latestPayment.time || "-"}
-                              </div>
-                              <div>
-                                <strong>จำนวนเงินตามสลิป:</strong>{" "}
-                                {latestPayment.amount != null
-                                  ? `฿${Number(latestPayment.amount).toLocaleString()}`
-                                  : "-"}
-                              </div>
-                              {latestPayment.note && (
+                              <div className="payment-info-grid">
                                 <div>
-                                  <strong>หมายเหตุเพิ่มเติม:</strong> {latestPayment.note}
-                                </div>
-                              )}
-                            </div>
-
-                            {latestPayment.slip_image && (
-                              <div style={{ marginBottom: 10 }}>
-                                <div style={{ color: "var(--muted)", fontSize: 13, marginBottom: 6 }}>
-                                  สลิปการโอน
-                                </div>
-                                <img
-                                  src={
-                                    latestPayment.slip_image?.startsWith("http")
-                                      ? latestPayment.slip_image
-                                      : `${API_ORIGIN}${latestPayment.slip_image}`
-                                  }
-                                  alt="สลิปการโอนเงิน"
-                                  style={{
-                                    maxWidth: 360,
-                                    width: "100%",
-                                    borderRadius: 8,
-                                    border: "1px solid var(--border)",
-                                    display: "block",
-                                  }}
-                                />
-                              </div>
-                            )}
-
-                            <div>
-                              {latestPayment.status === "Pending" && (
-                                <div style={{ color: "var(--muted)", fontWeight: 600, fontSize: 13 }}>
-                                  ⏳ รอตรวจสอบจากแอดมิน
-                                </div>
-                              )}
-                              {latestPayment.status === "Approved" && (
-                                <div style={{ color: "var(--success)", fontWeight: 600, fontSize: 13 }}>
-                                  ✓ อนุมัติแล้ว
-                                  {latestPayment.verified_by_username
-                                    ? ` โดย ${latestPayment.verified_by_username}`
-                                    : ""}
-                                </div>
-                              )}
-                              {latestPayment.status === "Rejected" && (
-                                <div style={{ color: "var(--danger)", fontSize: 13 }}>
-                                  <div style={{ fontWeight: 600, marginBottom: 4 }}>✕ สลิปนี้ถูกปฏิเสธ</div>
-                                  {latestPayment.note && <div>เหตุผล: {latestPayment.note}</div>}
-                                  <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                                    กรุณาอัปโหลดสลิปใหม่ผ่านหน้า Cart
+                                  <div className="payment-info-label">วันที่โอน</div>
+                                  <div className="payment-info-value">
+                                    {formatPaymentDate(latestPayment.date)}
                                   </div>
                                 </div>
+                                <div>
+                                  <div className="payment-info-label">เวลาที่โอน</div>
+                                  <div className="payment-info-value">
+                                    {latestPayment.time || "-"}
+                                  </div>
+                                </div>
+                                <div>
+                                  <div className="payment-info-label">จำนวนเงินตามสลิป</div>
+                                  <div className="payment-info-value">
+                                    {latestPayment.amount != null
+                                      ? `฿${Number(latestPayment.amount).toLocaleString()}`
+                                      : "-"}
+                                  </div>
+                                </div>
+                                {latestPayment.note && (
+                                  <div className="payment-info-note-full">
+                                    <div className="payment-info-label">หมายเหตุเพิ่มเติม</div>
+                                    <div className="payment-info-value">{latestPayment.note}</div>
+                                  </div>
+                                )}
+                              </div>
+
+                              {latestPayment.slip_image && (
+                                <div className="payment-slip-wrap">
+                                  <div className="payment-info-label">สลิปการโอน</div>
+                                  <img
+                                    src={
+                                      latestPayment.slip_image?.startsWith("http")
+                                        ? latestPayment.slip_image
+                                        : `${API_ORIGIN}${latestPayment.slip_image}`
+                                    }
+                                    alt="สลิปการโอนเงิน"
+                                    className="payment-slip-img"
+                                  />
+                                </div>
                               )}
+
+                              <div className="payment-verdict">
+                                {latestPayment.status === "Pending" && (
+                                  <div className="payment-verdict-pending">
+                                    ⏳ รอตรวจสอบจากแอดมิน
+                                  </div>
+                                )}
+                                {latestPayment.status === "Approved" && (
+                                  <div className="payment-verdict-approved">
+                                    ✓ อนุมัติแล้ว
+                                    {latestPayment.verified_by_username
+                                      ? ` โดย ${latestPayment.verified_by_username}`
+                                      : ""}
+                                  </div>
+                                )}
+                                {latestPayment.status === "Rejected" && (
+                                  <div className="payment-verdict-rejected">
+                                    <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                                      ✕ สลิปนี้ถูกปฏิเสธ
+                                    </div>
+                                    {latestPayment.note && <div>เหตุผล: {latestPayment.note}</div>}
+                                    <div className="payment-verdict-hint">
+                                      กรุณาอัปโหลดสลิปใหม่ผ่านหน้า Cart
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
                             </div>
-                          </>
-                        ) : (
-                          <div style={{ fontSize: 13, color: "var(--muted)" }}>
-                            ยังไม่มีการอัปโหลดสลิป
-                          </div>
-                        )}
+                          ) : (
+                            <div className="payment-empty">ยังไม่มีการอัปโหลดสลิป</div>
+                          )}
+                        </div>
                       </>
                     )}
                   </div>

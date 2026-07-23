@@ -147,23 +147,25 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
     return (
       <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
         <div className="modal">
-          <div className="modal-title">🛒 Cart</div>
+          <div className="modal-title">🛒 Your Cart</div>
 
-          {cart.map((g) => (
-            <div key={g.id} className="cart-item">
-              <div className="cart-item-thumb">{g.emoji}</div>
-              <div className="cart-item-name">{g.title}</div>
-              <div className="cart-item-price">฿{g.price.toLocaleString()}</div>
-              <button className="btn btn-ghost btn-sm" onClick={() => onRemove(g)}>
-                ✕
-              </button>
-            </div>
-          ))}
+          <div className="cart-items-list">
+            {cart.map((g) => (
+              <div key={g.id} className="cart-item">
+                <div className="cart-item-thumb">{g.emoji}</div>
+                <div className="cart-item-name">{g.title}</div>
+                <div className="cart-item-price">฿{g.price.toLocaleString()}</div>
+                <button className="cart-item-remove" onClick={() => onRemove(g)} aria-label="Remove">
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
 
           {/* Coupon */}
-          <div style={{ marginTop: 16 }}>
-            <div className="form-label" style={{ marginBottom: 8 }}>คูปองส่วนลด</div>
-            <div style={{ display: "flex", gap: 8 }}>
+          <div className="coupon-box">
+            <div className="form-label" style={{ marginBottom: 8 }}>🎟️ คูปองส่วนลด</div>
+            <div className="coupon-input-row">
               <input
                 className="form-input"
                 placeholder="กรอกโค้ดคูปอง"
@@ -175,24 +177,25 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
               </button>
             </div>
             {couponMsg && (
-              <div style={{ fontSize: 12, color: "var(--accent)", marginTop: 8 }}>{couponMsg}</div>
+              <div className={`coupon-inline-msg ${coupon ? "is-success" : "is-error"}`}>{couponMsg}</div>
             )}
-            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8 }}>
-              ยังไม่มีคูปอง? ไปสุ่มคูปองประจำวันได้ที่หน้า Coupon Wallet
-            </div>
+            <div className="coupon-hint">ยังไม่มีคูปอง? ไปสุ่มคูปองประจำวันได้ที่หน้า Coupon Wallet</div>
           </div>
 
-          <div className="cart-total" style={{ flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-            <div style={{ fontSize: 13, color: "var(--muted)", fontWeight: 400 }}>
-              ยอดรวม ฿{subtotal.toLocaleString()}
+          <div className="cart-summary-box">
+            <div className="cart-summary-row">
+              <span>ยอดรวม</span>
+              <span>฿{subtotal.toLocaleString()}</span>
             </div>
             {discount > 0 && (
-              <div style={{ fontSize: 13, color: "var(--success)", fontWeight: 400 }}>
-                ส่วนลด -฿{discount.toLocaleString()}
+              <div className="cart-summary-row is-discount">
+                <span>ส่วนลด</span>
+                <span>-฿{discount.toLocaleString()}</span>
               </div>
             )}
-            <div>
-              สุทธิ <span>฿{total.toLocaleString()}</span>
+            <div className="cart-summary-row is-grand">
+              <span>สุทธิ</span>
+              <span>฿{total.toLocaleString()}</span>
             </div>
           </div>
 
@@ -219,16 +222,18 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
           <div className="payment-body">
             <div className="qr-box">
               <img src={qrImage} alt="QR Payment" className="qr-image" />
-            
+              <div className="qr-help">
+                เปิดแอปธนาคารแล้วสแกน QR ด้านบน จากนั้นกด “สแกนแล้ว” เพื่อไปยืนยันสลิป
+              </div>
             </div>
           </div>
 
           <div className="payment-footer qr-actions">
-            <button className="btn btn-secondary btn-full" onClick={() => setStep("slip")}>
+            <button className="btn btn-primary btn-full" onClick={() => setStep("slip")}>
               สแกนแล้ว ไปหน้ายืนยันสลิป
             </button>
             <button
-              className="btn btn-primary btn-full"
+              className="btn btn-secondary btn-full"
               onClick={() => {
                 onClose();
                 if (goPage) goPage("orders");
@@ -258,17 +263,19 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
 
           <div className="payment-body">
             <div className="qr-box">
-              <div style={{ fontSize: 56, marginBottom: 12 }}>📲</div>
-              <div style={{ marginBottom: 16, color: "var(--muted)", fontSize: 14 }}>
-                กรุณาอัปโหลดสลิปการโอนและกรอกรายละเอียดให้ครบ
-              </div>
-              <input type="file" accept="image/*" onChange={handleSlipChange} style={{ marginBottom: 16, color: "var(--text)" }} />
-              {slipFile && (
-                <div style={{ fontSize: 12, color: "var(--accent)", marginBottom: 16 }}>
-                  เลือกไฟล์แล้ว: {slipFile.name}
-                </div>
-              )}
-              <div className="slip-details" style={{ marginBottom: 16, width: "100%" }}>
+              <label className="slip-upload">
+                <input type="file" accept="image/*" onChange={handleSlipChange} hidden />
+                {slipFile ? (
+                  <span className="slip-upload-chosen">📎 {slipFile.name}</span>
+                ) : (
+                  <>
+                    <span style={{ fontSize: 32 }}>📲</span>
+                    <span>คลิกเพื่ออัปโหลดสลิปการโอน</span>
+                  </>
+                )}
+              </label>
+
+              <div className="slip-details slip-grid">
                 <div className="form-group">
                   <label className="form-label">วันที่โอน</label>
                   <input className="form-input" type="date" value={slipDate} onChange={(e) => setSlipDate(e.target.value)} />
@@ -286,7 +293,7 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
                   <input className="form-input" type="text" placeholder="เช่น ธนาคาร, หมายเหตุการโอน" value={slipNote} onChange={(e) => setSlipNote(e.target.value)} />
                 </div>
               </div>
-              {slipError && <div className="form-error" style={{ marginBottom: 8 }}>{slipError}</div>}
+              {slipError && <div className="form-error">{slipError}</div>}
             </div>
           </div>
 
@@ -294,7 +301,7 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
             <button className="btn btn-primary btn-full" onClick={handleConfirmSlip} disabled={submitting}>
               {submitting ? "กำลังส่ง..." : "ยืนยันสลิปการโอน"}
             </button>
-            <button className="btn btn-ghost btn-full" style={{ marginTop: 12 }} onClick={onClose}>
+            <button className="btn btn-ghost btn-full" onClick={onClose}>
               ยกเลิก
             </button>
           </div>
@@ -303,7 +310,7 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
     );
   }
 
-  // ── STEP 4: DONE — SHOW KEYS ────────────────────────────
+  // ── STEP 4: DONE ────────────────────────────────────────
   return (
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal modal-qr">
@@ -315,13 +322,13 @@ export default function CartModal({ cart, user, onClose, onRemove, onPay, goPage
 
         <div className="payment-body">
           <div className="qr-box">
-            <div style={{ fontSize: 64, marginBottom: 16 }}>🎉</div>
-            <div style={{ marginBottom: 24, color: "var(--muted)", fontSize: 14 }}>
+            <div className="done-check">🎉</div>
+            <div className="qr-label">
               คำสั่งซื้อของคุณถูกสร้างเรียบร้อยแล้ว กรุณารอการตรวจสอบสลิปโดยแอดมิน
             </div>
             {order && (
-              <div style={{ fontSize: 14, marginBottom: 12 }}>
-                Order ID: <strong>{order.orderId}</strong>
+              <div className="done-order-chip">
+                Order ID <strong>#{order.orderId}</strong>
                 {order.final_price != null && (
                   <span> — ยอดสุทธิ ฿{order.final_price.toLocaleString()}</span>
                 )}

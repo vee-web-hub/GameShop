@@ -90,19 +90,17 @@ export default function GameDetailPage({
   }
 
   return (
-    <div className="page">
-      <button
-        className="btn btn-ghost btn-sm"
-        onClick={onBack}
-        style={{ marginBottom: 24 }}
-      >
-        ← Back
+    <div className="page detail-page">
+      <button className="btn btn-ghost btn-sm detail-back" onClick={onBack}>
+        ← Back to Store
       </button>
 
       <div className="detail-layout">
         {/* ── MAIN ── */}
         <div>
-          <div className="detail-main-img">{game.emoji}</div>
+          <div className="detail-hero">
+            <div className="detail-hero-emoji">{game.emoji}</div>
+          </div>
 
           <div className="tabs">
             <button
@@ -115,55 +113,48 @@ export default function GameDetailPage({
               className={`tab ${tab === "reviews" ? "active" : ""}`}
               onClick={() => setTab("reviews")}
             >
-              Reviews ({reviews.length})
+              Reviews <span className="tab-count">{reviews.length}</span>
             </button>
           </div>
 
           {tab === "description" && (
-            <div style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.8 }}>
-              {game.description}
-              <div style={{ marginTop: 24, display: "flex", gap: 12 }}>
-                {[
-                  { label: "Genre", value: game.genre },
-                  { label: "Rating", value: `${game.rating} / 5` },
-                  { label: "Sales", value: game.sales.toLocaleString() },
-                ].map(({ label, value }) => (
-                  <div
-                    key={label}
-                    style={{
-                      background: "var(--surface2)",
-                      borderRadius: 8,
-                      padding: "12px 20px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: 11,
-                        color: "var(--muted)",
-                        marginBottom: 4,
-                        textTransform: "uppercase",
-                        letterSpacing: 1,
-                      }}
-                    >
-                      {label}
-                    </div>
-                    <div style={{ fontWeight: 600 }}>{value}</div>
+            <div className="detail-description">
+              <p>{game.description}</p>
+
+              <div className="detail-stats">
+                <div className="detail-stat">
+                  <div className="detail-stat-icon">🎮</div>
+                  <div>
+                    <div className="detail-stat-label">Genre</div>
+                    <div className="detail-stat-value">{game.genre}</div>
                   </div>
-                ))}
+                </div>
+                <div className="detail-stat">
+                  <div className="detail-stat-icon">⭐</div>
+                  <div>
+                    <div className="detail-stat-label">Rating</div>
+                    <div className="detail-stat-value">{game.rating} / 5</div>
+                  </div>
+                </div>
+                <div className="detail-stat">
+                  <div className="detail-stat-icon">📦</div>
+                  <div>
+                    <div className="detail-stat-label">Sales</div>
+                    <div className="detail-stat-value">{game.sales.toLocaleString()}</div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
           {tab === "reviews" && (
-            <div>
+            <div className="detail-reviews">
               {user && !isAdmin && (
                 owned ? (
-                  <div className="review-form" style={{ marginBottom: 24 }}>
-                    <div style={{ fontWeight: 600, marginBottom: 12 }}>
-                      Write a Review
-                    </div>
-                    <div style={{ marginBottom: 12 }}>
-                      <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 6 }}>
+                  <div className="review-form">
+                    <div className="review-form-title">✍️ Write a Review</div>
+                    <div className="form-group" style={{ marginBottom: 14 }}>
+                      <div className="form-label" style={{ marginBottom: 8 }}>
                         Your Rating
                       </div>
                       <div className="star-input">
@@ -194,65 +185,64 @@ export default function GameDetailPage({
                       onChange={(e) => setComment(e.target.value)}
                       style={{ resize: "vertical" }}
                     />
-                    {submitError && (
-                      <div className="form-error" style={{ marginTop: 10 }}>
-                        {submitError}
-                      </div>
-                    )}
+                    {submitError && <div className="form-error">{submitError}</div>}
                     <button
                       className="btn btn-primary btn-sm"
-                      style={{ marginTop: 10 }}
+                      style={{ marginTop: 14 }}
                       onClick={submitReview}
                     >
                       Submit Review
                     </button>
                   </div>
                 ) : (
-                  <div
-                    style={{
-                      marginBottom: 24,
-                      padding: "14px 16px",
-                      background: "var(--surface2)",
-                      borderRadius: 8,
-                      color: "var(--muted)",
-                      fontSize: 13,
-                    }}
-                  >
+                  <div className="review-locked">
                     🔒 คุณต้องซื้อและมีเกมนี้อยู่ในคลังของคุณก่อน จึงจะเขียนรีวิวได้
                   </div>
                 )
               )}
 
-              {reviews.map((r) => (
-                <div key={r.id} className="review-card">
-                  <div className="review-header">
-                    <div className="review-avatar">{r.user[0]}</div>
-                    <div>
-                      <div className="review-user">{r.user}</div>
-                      <div className="review-date">{r.date}</div>
-                    </div>
-                    <div style={{ marginLeft: "auto" }}>
-                      <Stars rating={r.rating} />
-                    </div>
-                  </div>
-                  <div className="review-text">{r.text}</div>
+              {reviews.length === 0 ? (
+                <div className="review-empty">
+                  <div style={{ fontSize: 32, marginBottom: 8 }}>💬</div>
+                  ยังไม่มีรีวิวสำหรับเกมนี้
                 </div>
-              ))}
+              ) : (
+                reviews.map((r) => (
+                  <div key={r.id} className="review-card">
+                    <div className="review-header">
+                      <div className="review-avatar">{r.user[0]?.toUpperCase()}</div>
+                      <div>
+                        <div className="review-user">{r.user}</div>
+                        <div className="review-date">{r.date}</div>
+                      </div>
+                      <div style={{ marginLeft: "auto" }}>
+                        <Stars rating={r.rating} />
+                      </div>
+                    </div>
+                    <div className="review-text">{r.text}</div>
+                  </div>
+                ))
+              )}
             </div>
           )}
         </div>
 
         {/* ── ASIDE ── */}
         <div className="detail-aside">
-          <div className="detail-title">{game.title}</div>
           <div className="detail-genre">{game.genre}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="detail-title">{game.title}</div>
+          <div className="detail-rating-row">
             <Stars rating={game.rating} size={16} />
-            <span style={{ color: "var(--muted)", fontSize: 13 }}>
+            <span className="detail-rating-text">
               {game.rating} · {game.sales.toLocaleString()} sold
             </span>
           </div>
-          <div className="detail-price">฿{game.price.toLocaleString()}</div>
+
+          <div className="detail-price-row">
+            <span className="detail-price">฿{game.price.toLocaleString()}</span>
+            {owned && <span className="badge badge-new">Owned</span>}
+          </div>
+
           <div className="detail-actions">
             <button
               className="btn btn-primary btn-full"

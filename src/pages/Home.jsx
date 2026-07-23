@@ -79,6 +79,7 @@ export default function HomePage({
       {/* ── HERO ── */}
       <div className="hero">
         <div className="hero-bg" />
+        <div className="hero-grid-overlay" />
         <div className="hero-content">
           <div className="hero-eyebrow">Digital Game Store</div>
           <div className="hero-title">
@@ -106,6 +107,11 @@ export default function HomePage({
               </button>
             )}
           </div>
+          <div className="hero-badges">
+            <div className="hero-badge-item">⚡ <strong>ส่งคีย์ทันที</strong></div>
+            <div className="hero-badge-item">🔒 <strong>คีย์แท้ 100%</strong></div>
+            <div className="hero-badge-item">🎮 <strong>เกมหลากหลายแนว</strong></div>
+          </div>
         </div>
         <div className="hero-fun-large">
           <div className="fun-box">
@@ -120,12 +126,15 @@ export default function HomePage({
         {quizResult && recommended.length > 0 && (
           <div className="section">
             <div className="section-header">
-              <div className="section-title">
-                Recommended <span>For You</span>
+              <div>
+                <div className="hero-eyebrow" style={{ marginBottom: 6 }}>✨ FOR YOU</div>
+                <div className="section-title">
+                  Recommended <span>For You</span>
+                </div>
+                <span style={{ fontSize: 12, color: "var(--muted)" }}>
+                  Based on your gaming style
+                </span>
               </div>
-              <span style={{ fontSize: 12, color: "var(--muted)" }}>
-                Based on your gaming style
-              </span>
             </div>
             <div className="game-grid">
               {recommended.map((g) => (
@@ -146,8 +155,11 @@ export default function HomePage({
         {/* ── FEATURED ── */}
         <div className="section">
           <div className="section-header">
-            <div className="section-title">
-              เกม <span>แนะนำ</span>
+            <div>
+              <div className="hero-eyebrow" style={{ marginBottom: 6 }}>★ TOP RATED</div>
+              <div className="section-title">
+                เกม <span>แนะนำ</span>
+              </div>
             </div>
             <button className="btn btn-ghost btn-sm" onClick={() => setPage("store")}>
               ดูทั้งหมด →
@@ -171,8 +183,11 @@ export default function HomePage({
         {/* ── POPULAR ── */}
         <div className="section">
           <div className="section-header">
-            <div className="section-title">
-              เกม <span>ยอดนิยม</span>
+            <div>
+              <div className="hero-eyebrow" style={{ marginBottom: 6 }}>🔥 BEST SELLERS</div>
+              <div className="section-title">
+                เกม <span>ยอดนิยม</span>
+              </div>
             </div>
           </div>
           <div className="game-grid">
@@ -190,49 +205,19 @@ export default function HomePage({
           </div>
         </div>
 
-        {/* ── QUIZ CTA — แสดงตลอด ── */}
+        {/* ── QUIZ CTA ── */}
         <div className="section">
-          <div
-            style={{
-              background:
-                "linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%)",
-              border: "1px solid var(--border)",
-              borderRadius: 16,
-              padding: "40px 48px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
+          <div className="promo-banner">
             <div>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "var(--accent)",
-                  letterSpacing: 2,
-                  textTransform: "uppercase",
-                  marginBottom: 8,
-                }}
-              >
+              <div className="hero-eyebrow">
                 {quizResult ? "อยากลองแนวเกมอื่นดูไหม?" : "ไม่แน่ใจจะเล่นอะไรดี?"}
               </div>
-              <div
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: 28,
-                  fontWeight: 700,
-                  marginBottom: 8,
-                }}
-              >
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 700, marginTop: 8 }}>
                 ค้นหา <span className="text-accent">สไตล์การเล่น</span>
               </div>
             </div>
             {!isAdmin && (
-              <button
-                className="btn btn-primary"
-                onClick={() => setPage("quiz")}
-                style={{ fontSize: 15, padding: "14px 28px" }}
-              >
+              <button className="btn btn-primary" onClick={() => setPage("quiz")} style={{ fontSize: 15, padding: "14px 28px" }}>
                 {quizResult ? "ทำแบบทดสอบใหม่ →" : "เริ่มแบบทดสอบ →"}
               </button>
             )}
@@ -241,55 +226,24 @@ export default function HomePage({
 
         {/* ── SUPPORT CENTER ── */}
         <div className="section">
-          <div
-            style={{
-              background:
-                "linear-gradient(135deg, var(--surface), var(--surface2))",
-              border: "1px solid var(--border)",
-              borderRadius: 16,
-              padding: "20px 30px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 20,
-            }}
-          >
+          <div className="support-banner">
             <div className="section-title" style={{ whiteSpace: "nowrap" }}>
               <span>Support</span> Center
             </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 25,
-                color: "var(--muted)",
-                fontSize: 14,
-              }}
-            >
+            <div className="support-contacts">
               <span>📧 kingofzodp@gmail.com</span>
               <span>💬 Facebook: Gameverse</span>
               <span>📞 092-779-9756</span>
               <span>🕒 จันทร์ - เสาร์ 12:00 - 00:00</span>
             </div>
-
             {!isAdmin && (
               <button
-  className="btn btn-primary"
-  onClick={() =>
-    window.open(
-      "https://forms.gle/pjkLAU3X5Lc5Xwci6",
-      "_blank"
-    )
-  }
-  style={{
-    whiteSpace: "nowrap",
-    padding: "10px 20px",
-  }}
->
-  แจ้งปัญหา
-</button>
-
+                className="btn btn-primary"
+                onClick={() => window.open("https://forms.gle/pjkLAU3X5Lc5Xwci6", "_blank")}
+                style={{ whiteSpace: "nowrap", padding: "10px 20px" }}
+              >
+                แจ้งปัญหา
+              </button>
             )}
           </div>
         </div>

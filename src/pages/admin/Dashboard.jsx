@@ -159,7 +159,7 @@ export default function AdminDashboard() {
         <DashboardCard
           icon="🎮"
           label="Total Games"
-          value={(dashboard?.total_games ?? 0).toLocaleString()}
+          value={(dashboard?.total_games ?? 0).toLocaleString()} 
         />
 
         <DashboardCard

@@ -231,34 +231,22 @@ export default function PaymentVerify() {
           ]}
         />
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            alignItems: "center",
-            gap: 12,
-            marginTop: 16,
-          }}
-        >
+        {/* เปลี่ยนมาใช้ class สำเร็จรูปสำหรับ Pagination */}
+        <div className="pagination" style={{ marginTop: 16 }}>
           <button
-            className="btn btn-ghost btn-sm"
+            className="pagination-btn"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
             ก่อนหน้า
           </button>
 
-          <span
-            style={{
-              color: "var(--muted)",
-              fontSize: 13,
-            }}
-          >
-            หน้า {page} / {totalPages}
+          <span className="pagination-info">
+            {page} / {totalPages}
           </span>
 
           <button
-            className="btn btn-ghost btn-sm"
+            className="pagination-btn"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           >

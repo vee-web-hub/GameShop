@@ -1,6 +1,21 @@
-//src//pages//Library.jsx
 import { useEffect, useState } from "react";
 import authService from "../../AuthSystem/authService.js";
+
+// สร้าง gradient ปกเกมแบบ deterministic จากชื่อเกม เพื่อให้แต่ละเกมมีปกไม่ซ้ำกัน
+const COVER_PALETTES = [
+  ["#f0a500", "#7a3b00"],
+  ["#7c3aed", "#1e0a4d"],
+  ["#0ea5a5", "#04302f"],
+  ["#e74c3c", "#3d0d0d"],
+  ["#3b82f6", "#0a1a3d"],
+  ["#ec4899", "#3d0a24"],
+];
+function coverGradient(seed) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  const [c1, c2] = COVER_PALETTES[Math.abs(hash) % COVER_PALETTES.length];
+  return `linear-gradient(135deg, ${c1} 0%, ${c2} 100%)`;
+}
 
 export default function LibraryPage({ user }) {
   const [search, setSearch] = useState("");
@@ -8,25 +23,19 @@ export default function LibraryPage({ user }) {
   const [library, setLibrary] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // ฟังก์ชันดึงข้อมูลจาก API /library
   async function loadLibrary() {
     if (!user) return;
     setLoading(true);
-
     try {
       const data = await authService.request("/library");
-      
-      // Map ข้อมูลจาก Database ให้เข้ากับฟีลด์ที่ใช้ใน UI ของคุณ
       const formattedLibrary = (data.library || []).map((item) => ({
         id: item.game_id,
         title: item.title,
         genre: item.genre_name,
         key: item.key_code,
         purchasedAt: item.purchase_date,
-        // หากใน DB ไม่มี emoji สามารถใช้ fallback เป็นรูปกล่องหรือสุ่มตามแนวเกมได้
-        emoji: item.emoji || "🎮", 
+        emoji: item.emoji || "🎮",
       }));
-      
       setLibrary(formattedLibrary);
     } catch (err) {
       console.error("Load library failed:", err);
@@ -36,17 +45,14 @@ export default function LibraryPage({ user }) {
     }
   }
 
-  // เรียกใช้เมื่อตัวแปร user เปลี่ยนแปลง (เช่น เข้าสู่ระบบสำเร็จ)
   useEffect(() => {
     void loadLibrary();
   }, [user]);
 
-  // ค้นหาข้อมูลแบบ Client-side filter (ตามของเดิมที่คุณเขียนไว้)
   const filtered = library.filter((g) =>
     g.title.toLowerCase().includes(search.toLowerCase())
   );
 
-  // กรณีไม่ได้เข้าสู่ระบบ
   if (!user) {
     return (
       <div className="page">
@@ -61,16 +67,19 @@ export default function LibraryPage({ user }) {
 
   return (
     <div className="page">
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ fontFamily: "var(--font-display)", fontSize: 32, fontWeight: 700, marginBottom: 4 }}>
-          My <span className="text-accent">Library</span>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 28, flexWrap: "wrap", gap: 12 }}>
+        <div>
+          <div className="hero-eyebrow" style={{ marginBottom: 8 }}>YOUR COLLECTION</div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: 34, fontWeight: 700 }}>
+            My <span className="text-accent">Library</span>
+          </div>
         </div>
-        <div style={{ color: "var(--muted)", fontSize: 14 }}>
-          {library.length} เกมในคลังของคุณ
+        <div className="badge badge-accent" style={{ fontSize: 12, padding: "6px 14px" }}>
+          {library.length} เกมในคลัง
         </div>
       </div>
 
-      <div className="nav-search" style={{ width: 320, marginBottom: 24 }}>
+      <div className="nav-search" style={{ width: 320, marginBottom: 28, background: "var(--surface)" }}>
         <span style={{ color: "var(--muted)", fontSize: 14 }}>🔍</span>
         <input
           placeholder="ค้นหาเกมในคลังของคุณ..."
@@ -94,53 +103,39 @@ export default function LibraryPage({ user }) {
       ) : (
         <div className="game-grid">
           {filtered.map((g) => (
-            <div key={g.id} className="card" style={{ padding: 16 }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  marginBottom: 12,
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 36,
-                    width: 56,
-                    height: 56,
-                    background: "var(--surface2)",
-                    borderRadius: 8,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
+            <div key={g.id} className="library-card">
+              <div className="library-cover" style={{ background: coverGradient(g.title) }}>
+                <span className="library-owned-badge">✓ OWNED</span>
+                <span style={{ fontSize: 44, filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.4))" }}>
                   {g.emoji}
-                </div>
-                <div>
-                  <div className="game-card-title">{g.title}</div>
-                  <div className="game-card-genre">{g.genre}</div>
-                </div>
+                </span>
               </div>
 
-              {revealedKey === g.id ? (
-                <div className="key-reveal" style={{ padding: 12 }}>
-                  <div className="key-label">Game Key</div>
-                  <div className="key-value" style={{ fontSize: 14, wordBreak: "break-all" }}>
-                    {g.key}
+              <div className="library-body">
+                <div className="game-card-title">{g.title}</div>
+                <div className="library-genre-tag">{g.genre}</div>
+
+                {revealedKey === g.id ? (
+                  <div className="key-reveal">
+                    <div className="key-label">Game Key</div>
+                    <div className="key-value" style={{ fontSize: 14, wordBreak: "break-all" }}>
+                      {g.key}
+                    </div>
                   </div>
+                ) : (
+                  <button
+                    className="btn btn-secondary btn-sm btn-full"
+                    style={{ marginTop: 14 }}
+                    onClick={() => setRevealedKey(g.id)}
+                  >
+                    🔑 แสดง Game Key
+                  </button>
+                )}
+
+                <div className="library-footer">
+                  <span>📅</span>
+                  ซื้อเมื่อ {new Date(g.purchasedAt).toLocaleDateString("th-TH")}
                 </div>
-              ) : (
-                <button
-                  className="btn btn-secondary btn-sm btn-full"
-                  onClick={() => setRevealedKey(g.id)}
-                >
-                  🔑 แสดง Game Key
-                </button>
-              )}
-              <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 8 }}>
-                ซื้อเมื่อ {new Date(g.purchasedAt).toLocaleDateString("th-TH")}
               </div>
             </div>
           ))}

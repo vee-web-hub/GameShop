@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import authService from "../../AuthSystem/authService.js";
 
-export default function WishlistPage({ user,wishlist,setWishlist,onAddCart, onView }) {
+export default function WishlistPage({ user, wishlist, setWishlist, onAddCart, onView }) {
   const [loading, setLoading] = useState(true);
 
   // ฟังก์ชันโหลดรายการ Wishlist จากหลังบ้าน
@@ -10,7 +10,7 @@ export default function WishlistPage({ user,wishlist,setWishlist,onAddCart, onVi
     setLoading(true);
     try {
       const data = await authService.request("/wishlist");
-      
+
       // แปลงฟีลด์ข้อมูลจาก SQL query ให้เข้ากับ Props เดิมของ UI ตัวนี้
       const formattedWishlist = (data.wishlist || []).map((item) => ({
         id: item.game_id,
@@ -70,7 +70,10 @@ export default function WishlistPage({ user,wishlist,setWishlist,onAddCart, onVi
   if (loading) {
     return (
       <div className="page">
-        <div className="empty-state">กำลังโหลด Wishlist...</div>
+        <div className="empty-state">
+          <div className="empty-icon">⏳</div>
+          <div className="empty-title">กำลังโหลด Wishlist...</div>
+        </div>
       </div>
     );
   }
@@ -96,32 +99,34 @@ export default function WishlistPage({ user,wishlist,setWishlist,onAddCart, onVi
         <div className="section-title">
           Your <span className="text-accent">Wishlist</span>
         </div>
-        <span style={{ color: "var(--muted)", fontSize: 13 }}>
+        <span className="orders-header-sub">
           {wishlist.length} game{wishlist.length !== 1 ? "s" : ""}
         </span>
       </div>
 
-      {wishlist.map((g) => (
-        <div key={g.id} className="wishlist-card" onClick={() => onView && onView(g)}>
-          <div className="wishlist-thumb">{g.emoji}</div>
-          <div className="wishlist-info">
-            <div className="wishlist-title">{g.title}</div>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>{g.genre}</div>
-            <div className="wishlist-price">฿{g.price.toLocaleString()}</div>
+      <div className="wishlist-grid">
+        {wishlist.map((g) => (
+          <div key={g.id} className="wishlist-card" onClick={() => onView && onView(g)}>
+            <div className="wishlist-thumb">{g.emoji}</div>
+            <div className="wishlist-info">
+              <div className="wishlist-title">{g.title}</div>
+              <div className="wishlist-genre">{g.genre}</div>
+              <div className="wishlist-price">฿{g.price.toLocaleString()}</div>
+            </div>
+            <div
+              className="wishlist-actions"
+              onClick={(e) => e.stopPropagation()} // ป้องกัน event ไหลไปโดน onClick บัตรด้านนอก (onView)
+            >
+              <button className="btn btn-primary btn-sm" onClick={() => onAddCart && onAddCart(g)}>
+                🛒 Add to Cart
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={() => handleRemove(g.id)}>
+                ✕ Remove
+              </button>
+            </div>
           </div>
-          <div
-            className="wishlist-actions"
-            onClick={(e) => e.stopPropagation()} // ป้องกัน event ไหลไปโดน onClick บัตรด้านนอก (onView)
-          >
-            <button className="btn btn-primary btn-sm" onClick={() => onAddCart && onAddCart(g)}>
-              Add to Cart
-            </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => handleRemove(g.id)}>
-              ✕ Remove
-            </button>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
